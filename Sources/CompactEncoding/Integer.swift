@@ -309,9 +309,6 @@ extension Primitive {
   }
 }
 
-// The widths with no Swift type of their own. Each carries the narrowest
-// integer that holds it, so a value too wide for the codec is one the type can
-// still be handed: it is refused here rather than being unrepresentable.
 extension Primitive {
   public struct UInt24: Codec {
     public typealias Value = Swift.UInt32
