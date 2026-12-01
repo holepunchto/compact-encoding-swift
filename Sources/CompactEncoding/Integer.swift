@@ -459,7 +459,7 @@ private func writeLittleEndian<V: FixedWidthInteger>(
   _ state: inout State, _ value: V, _ bytes: Int
 ) throws {
   guard value >> (8 * bytes) == 0 else {
-    throw EncodingError.invalidSize
+    throw EncodingError.outOfRange
   }
 
   guard state.remaining >= bytes else {
