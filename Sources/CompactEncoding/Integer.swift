@@ -476,7 +476,9 @@ private func writeLittleEndian<V: FixedWidthInteger>(
   state.start += bytes
 }
 
-private func readLittleEndian<V: FixedWidthInteger>(_ state: inout State, _ bytes: Int) throws -> V {
+private func readLittleEndian<V: FixedWidthInteger>(
+  _ state: inout State, _ bytes: Int
+) throws -> V {
   guard state.remaining >= bytes else {
     throw DecodingError.outOfBounds
   }
