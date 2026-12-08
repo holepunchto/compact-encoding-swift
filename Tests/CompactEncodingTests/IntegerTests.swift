@@ -555,3 +555,72 @@ import Testing
     try Primitive.Int64().decode(&state)
   }
 }
+
+@Test func testUInt24EncodeOutOfRange() throws {
+  var state = State()
+  Primitive.UInt24().preencode(&state, 0x100_0000)
+  state.allocate()
+
+  #expect(throws: EncodingError.outOfRange) {
+    try Primitive.UInt24().encode(&state, 0x100_0000)
+  }
+}
+
+@Test func testInt24EncodeOutOfRange() throws {
+  var state = State()
+  Primitive.Int24().preencode(&state, 8_388_608)
+  state.allocate()
+
+  #expect(throws: EncodingError.outOfRange) {
+    try Primitive.Int24().encode(&state, 8_388_608)
+  }
+  var state2 = State()
+  Primitive.Int24().preencode(&state2, 8_388_608)
+  state2.allocate()
+  #expect(throws: EncodingError.outOfRange) {
+    try Primitive.Int24().encode(&state2, -8_388_609)
+  }
+}
+
+@Test func testInt24Limits() throws {
+  var state = State()
+  Primitive.Int24().preencode(&state, -8_388_608)
+  Primitive.Int24().preencode(&state, 8_388_607)
+  state.allocate()
+
+  try Primitive.Int24().encode(&state, -8_388_608)
+  try Primitive.Int24().encode(&state, 8_388_607)
+
+  state.rewind()
+  #expect(try Primitive.Int24().decode(&state) == -8_388_608)
+  #expect(try Primitive.Int24().decode(&state) == 8_388_607)
+  #expect(state.start == state.end)
+}
+
+@Test func testInt56EncodeInt64Min() throws {
+  var state = State()
+  Primitive.Int56().preencode(&state, Swift.Int64.min)
+  state.allocate()
+
+  #expect(throws: EncodingError.outOfRange) {
+    try Primitive.Int56().encode(&state, Swift.Int64.min)
+  }
+}
+
+@Test func testUInt56EncodeOutOfRange() throws {
+  var state = State()
+  Primitive.UInt56().preencode(&state, 1 << 56)
+  state.allocate()
+
+  #expect(throws: EncodingError.outOfRange) {
+    try Primitive.UInt56().encode(&state, 1 << 56)
+  }
+}
+
+@Test func testUInt24DecodeOutOfBounds() throws {
+  var state = State(Data([0x01, 0x02]))
+
+  #expect(throws: DecodingError.outOfBounds) {
+    try Primitive.UInt24().decode(&state)
+  }
+}

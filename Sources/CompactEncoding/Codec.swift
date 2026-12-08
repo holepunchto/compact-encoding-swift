@@ -13,6 +13,7 @@ public protocol Codec {
 public enum EncodingError: Error {
   case outOfBounds
   case invalidSize
+  case outOfRange
 }
 
 public enum DecodingError: Error {
