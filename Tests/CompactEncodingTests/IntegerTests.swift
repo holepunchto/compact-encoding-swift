@@ -34,7 +34,6 @@ import Testing
   #expect(value == 12 | (34 << 8))
 }
 
-
 @Test func testUInt16BE() throws {
   var state = State()
 
@@ -68,7 +67,6 @@ import Testing
     try Primitive.UInt16BE().encode(&state, 1)
   }
 }
-
 
 @Test func testUInt32() throws {
   var state = State()
@@ -105,7 +103,6 @@ import Testing
   let value = try Primitive.UInt32BE().decode(&state)
   #expect(value == 0x0102_0304)
 }
-
 
 @Test func testUInt32BEEncodeShortBuffer() throws {
   var state = State()
@@ -152,7 +149,6 @@ import Testing
   #expect(try Primitive.UInt64().decode(&state) == Swift.UInt64.max)
   #expect(try Primitive.UInt64().decode(&state) == 0x0102_0304_0506_0708)
 }
-
 
 @Test func testUInt64BE() throws {
   var state = State()
@@ -283,21 +279,20 @@ import Testing
 }
 
 @Test func testInt16BE() throws {
-    var state = State()
+  var state = State()
 
-    Primitive.Int16BE().preencode(&state, -1)
-    state.allocate()
+  Primitive.Int16BE().preencode(&state, -1)
+  state.allocate()
 
-    try Primitive.Int16BE().encode(&state, -1)
-    #expect(state.buffer[0] == 0x00)
-    #expect(state.buffer[1] == 0x01)
+  try Primitive.Int16BE().encode(&state, -1)
+  #expect(state.buffer[0] == 0x00)
+  #expect(state.buffer[1] == 0x01)
 
-    state.rewind()
+  state.rewind()
 
-    let value = try Primitive.Int16BE().decode(&state)
-    #expect(value == -1)
+  let value = try Primitive.Int16BE().decode(&state)
+  #expect(value == -1)
 }
-
 
 @Test func testInt32() throws {
   var state = State()
@@ -363,40 +358,39 @@ import Testing
 }
 
 @Test func testInt32BE() throws {
-    var state = State()
+  var state = State()
 
-    Primitive.Int32BE().preencode(&state, -2)
-    state.allocate()
+  Primitive.Int32BE().preencode(&state, -2)
+  state.allocate()
 
-    try Primitive.Int32BE().encode(&state, -2)
-    #expect(state.buffer[0] == 0x00)
-    #expect(state.buffer[1] == 0x00)
-    #expect(state.buffer[2] == 0x00)
-    #expect(state.buffer[3] == 0x03)
+  try Primitive.Int32BE().encode(&state, -2)
+  #expect(state.buffer[0] == 0x00)
+  #expect(state.buffer[1] == 0x00)
+  #expect(state.buffer[2] == 0x00)
+  #expect(state.buffer[3] == 0x03)
 
-    state.rewind()
+  state.rewind()
 
-    let value = try Primitive.Int32BE().decode(&state)
-    #expect(value == -2)
+  let value = try Primitive.Int32BE().decode(&state)
+  #expect(value == -2)
 }
 
-
 @Test func testInt32BEByteOrder() throws {
-    var state = State()
+  var state = State()
 
-    Primitive.Int32BE().preencode(&state, 0x0102_0304)
-    state.allocate()
+  Primitive.Int32BE().preencode(&state, 0x0102_0304)
+  state.allocate()
 
-    try Primitive.Int32BE().encode(&state, 0x0102_0304)
-    #expect(state.buffer[0] == 0x02)
-    #expect(state.buffer[1] == 0x04)
-    #expect(state.buffer[2] == 0x06)
-    #expect(state.buffer[3] == 0x08)
+  try Primitive.Int32BE().encode(&state, 0x0102_0304)
+  #expect(state.buffer[0] == 0x02)
+  #expect(state.buffer[1] == 0x04)
+  #expect(state.buffer[2] == 0x06)
+  #expect(state.buffer[3] == 0x08)
 
-    state.rewind()
+  state.rewind()
 
-    let value = try Primitive.Int32BE().decode(&state)
-    #expect(value == 0x0102_0304)
+  let value = try Primitive.Int32BE().decode(&state)
+  #expect(value == 0x0102_0304)
 }
 
 @Test func testInt64() throws {
@@ -463,27 +457,26 @@ import Testing
   #expect(try Primitive.Int64().decode(&state) == Swift.Int64.max)
 }
 
-
 @Test func testInt64BE() throws {
-    var state = State()
+  var state = State()
 
-    Primitive.Int64BE().preencode(&state, -2)
-    state.allocate()
+  Primitive.Int64BE().preencode(&state, -2)
+  state.allocate()
 
-    try Primitive.Int64BE().encode(&state, -2)
-    #expect(state.buffer[0] == 0x00)
-    #expect(state.buffer[1] == 0x00)
-    #expect(state.buffer[2] == 0x00)
-    #expect(state.buffer[3] == 0x00)
-    #expect(state.buffer[4] == 0x00)
-    #expect(state.buffer[5] == 0x00)
-    #expect(state.buffer[6] == 0x00)
-    #expect(state.buffer[7] == 0x03)
+  try Primitive.Int64BE().encode(&state, -2)
+  #expect(state.buffer[0] == 0x00)
+  #expect(state.buffer[1] == 0x00)
+  #expect(state.buffer[2] == 0x00)
+  #expect(state.buffer[3] == 0x00)
+  #expect(state.buffer[4] == 0x00)
+  #expect(state.buffer[5] == 0x00)
+  #expect(state.buffer[6] == 0x00)
+  #expect(state.buffer[7] == 0x03)
 
-    state.rewind()
+  state.rewind()
 
-    let value = try Primitive.Int64BE().decode(&state)
-    #expect(value == -2)
+  let value = try Primitive.Int64BE().decode(&state)
+  #expect(value == -2)
 }
 
 @Test func testUInt() throws {
