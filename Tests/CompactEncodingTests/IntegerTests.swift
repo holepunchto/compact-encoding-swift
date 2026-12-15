@@ -51,6 +51,25 @@ import Testing
   #expect(value == 0x0102)
 }
 
+@Test func testUInt16BEDecodeShortInput() throws {
+  var state = State(Data(count: 1))
+
+  #expect(throws: DecodingError.outOfBounds) {
+    try Primitive.UInt16BE().decode(&state)
+  }
+}
+
+@Test func testUInt16BEEncodeShortBuffer() throws {
+  var state = State()
+  state.end = 1
+  state.allocate()
+
+  #expect(throws: EncodingError.outOfBounds) {
+    try Primitive.UInt16BE().encode(&state, 1)
+  }
+}
+
+
 @Test func testUInt32() throws {
   var state = State()
 
@@ -85,6 +104,17 @@ import Testing
 
   let value = try Primitive.UInt32BE().decode(&state)
   #expect(value == 0x0102_0304)
+}
+
+
+@Test func testUInt32BEEncodeShortBuffer() throws {
+  var state = State()
+  state.end = 3
+  state.allocate()
+
+  #expect(throws: EncodingError.outOfBounds) {
+    try Primitive.UInt32BE().encode(&state, 1)
+  }
 }
 
 @Test func testUInt64() throws {
@@ -144,6 +174,24 @@ import Testing
 
   let value = try Primitive.UInt64BE().decode(&state)
   #expect(value == 0x0102_0304_0506_0708)
+}
+
+@Test func testUInt64BEDecodeShortInput() throws {
+  var state = State(Data(count: 7))
+
+  #expect(throws: DecodingError.outOfBounds) {
+    try Primitive.UInt64BE().decode(&state)
+  }
+}
+
+@Test func testUInt64BEEncodeShortBuffer() throws {
+  var state = State()
+  state.end = 7
+  state.allocate()
+
+  #expect(throws: EncodingError.outOfBounds) {
+    try Primitive.UInt64BE().encode(&state, 1)
+  }
 }
 
 @Test func testInt8() throws {
