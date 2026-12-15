@@ -52,6 +52,8 @@ All codecs live under the `Primitive` namespace and conform to the `Codec` proto
 | `Primitive.Int`                                                           | `Int`, zigzag varint                                    |
 | `Primitive.UInt8/16/24/32/40/48/56/64`                                    | fixed-width; 24 in `UInt32`, 40/48/56 in `UInt64`       |
 | `Primitive.Int8/16/24/32/40/48/56/64`                                     | zigzag fixed-width; 24 in `Int32`, 40/48/56 in `Int64`  |
+| `Primitive.UInt16BE/32BE/64BE`                                            | big-endian fixed-width                                  |
+| `Primitive.Int16BE/32BE/64BE`                                             | zigzag big-endian fixed-width                           |
 | `Primitive.Bool`                                                          | `Bool`                                                  |
 | `Primitive.Float32` (alias `Float`), `Primitive.Float64` (alias `Double`) | floating point                                          |
 | `Primitive.UTF8` (alias `String`)                                         | `String`                                                |

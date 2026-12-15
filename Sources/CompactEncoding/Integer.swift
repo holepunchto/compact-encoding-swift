@@ -67,6 +67,42 @@ extension Primitive {
     }
   }
 
+  public struct UInt16BE: Codec {
+    public typealias Value = Swift.UInt16
+
+    public init() {}
+
+    public func preencode(_ state: inout State, _ value: Value) {
+      state.end += 2
+    }
+
+    public func encode(_ state: inout State, _ value: Value) throws {
+      guard state.start + 1 < state.end else {
+        throw EncodingError.outOfBounds
+      }
+
+      state.buffer[state.start] = Swift.UInt8((value >> 8) & 0xff)
+      state.buffer[state.start + 1] = Swift.UInt8(value & 0xff)
+
+      state.start += 2
+    }
+
+    public func decode(_ state: inout State) throws -> Value {
+      guard state.start + 1 < state.end else {
+        throw DecodingError.outOfBounds
+      }
+
+      var value: Swift.UInt16 = 0
+      for i in 0..<2 {
+        value = value << 8 | Swift.UInt16(state.buffer[state.start + i])
+      }
+
+      state.start += 2
+
+      return value
+    }
+  }
+
   public struct UInt32: Codec {
     public typealias Value = Swift.UInt32
 
@@ -97,6 +133,44 @@ extension Primitive {
       var value: Swift.UInt32 = 0
       for i in 0..<4 {
         value |= Swift.UInt32(state.buffer[state.start + i]) << (8 * i)
+      }
+
+      state.start += 4
+
+      return value
+    }
+  }
+
+  public struct UInt32BE: Codec {
+    public typealias Value = Swift.UInt32
+
+    public init() {}
+
+    public func preencode(_ state: inout State, _ value: Value) {
+      state.end += 4
+    }
+
+    public func encode(_ state: inout State, _ value: Value) throws {
+      guard state.start + 3 < state.end else {
+        throw EncodingError.outOfBounds
+      }
+
+      state.buffer[state.start] = Swift.UInt8((value >> 24) & 0xff)
+      state.buffer[state.start + 1] = Swift.UInt8((value >> 16) & 0xff)
+      state.buffer[state.start + 2] = Swift.UInt8((value >> 8) & 0xff)
+      state.buffer[state.start + 3] = Swift.UInt8(value & 0xff)
+
+      state.start += 4
+    }
+
+    public func decode(_ state: inout State) throws -> Value {
+      guard state.start + 3 < state.end else {
+        throw DecodingError.outOfBounds
+      }
+
+      var value: Swift.UInt32 = 0
+      for i in 0..<4 {
+        value = value << 8 | Swift.UInt32(state.buffer[state.start + i])
       }
 
       state.start += 4
@@ -139,6 +213,48 @@ extension Primitive {
       var value: Swift.UInt64 = 0
       for i in 0..<8 {
         value |= Swift.UInt64(state.buffer[state.start + i]) << (8 * i)
+      }
+
+      state.start += 8
+
+      return value
+    }
+  }
+
+  public struct UInt64BE: Codec {
+    public typealias Value = Swift.UInt64
+
+    public init() {}
+
+    public func preencode(_ state: inout State, _ value: Value) {
+      state.end += 8
+    }
+
+    public func encode(_ state: inout State, _ value: Value) throws {
+      guard state.start + 7 < state.end else {
+        throw EncodingError.outOfBounds
+      }
+
+      state.buffer[state.start] = Swift.UInt8((value >> 56) & 0xff)
+      state.buffer[state.start + 1] = Swift.UInt8((value >> 48) & 0xff)
+      state.buffer[state.start + 2] = Swift.UInt8((value >> 40) & 0xff)
+      state.buffer[state.start + 3] = Swift.UInt8((value >> 32) & 0xff)
+      state.buffer[state.start + 4] = Swift.UInt8((value >> 24) & 0xff)
+      state.buffer[state.start + 5] = Swift.UInt8((value >> 16) & 0xff)
+      state.buffer[state.start + 6] = Swift.UInt8((value >> 8) & 0xff)
+      state.buffer[state.start + 7] = Swift.UInt8(value & 0xff)
+
+      state.start += 8
+    }
+
+    public func decode(_ state: inout State) throws -> Value {
+      guard state.start + 7 < state.end else {
+        throw DecodingError.outOfBounds
+      }
+
+      var value: Swift.UInt64 = 0
+      for i in 0..<8 {
+        value = value << 8 | Swift.UInt64(state.buffer[state.start + i])
       }
 
       state.start += 8
@@ -254,6 +370,24 @@ extension Primitive {
     }
   }
 
+  public struct Int16BE: Codec {
+    public typealias Value = Swift.Int16
+
+    public init() {}
+
+    public func preencode(_ state: inout State, _ value: Value) {
+      UInt16BE().preencode(&state, zigZagEncode(value))
+    }
+
+    public func encode(_ state: inout State, _ value: Value) throws {
+      try UInt16BE().encode(&state, zigZagEncode(value))
+    }
+
+    public func decode(_ state: inout State) throws -> Value {
+      return zigZagDecode(try UInt16BE().decode(&state))
+    }
+  }
+
   public struct Int32: Codec {
     public typealias Value = Swift.Int32
 
@@ -272,6 +406,24 @@ extension Primitive {
     }
   }
 
+  public struct Int32BE: Codec {
+    public typealias Value = Swift.Int32
+
+    public init() {}
+
+    public func preencode(_ state: inout State, _ value: Value) {
+      UInt32BE().preencode(&state, zigZagEncode(value))
+    }
+
+    public func encode(_ state: inout State, _ value: Value) throws {
+      try UInt32BE().encode(&state, zigZagEncode(value))
+    }
+
+    public func decode(_ state: inout State) throws -> Value {
+      return zigZagDecode(try UInt32BE().decode(&state))
+    }
+  }
+
   public struct Int64: Codec {
     public typealias Value = Swift.Int64
 
@@ -287,6 +439,24 @@ extension Primitive {
 
     public func decode(_ state: inout State) throws -> Value {
       return zigZagDecode(try UInt64().decode(&state))
+    }
+  }
+
+  public struct Int64BE: Codec {
+    public typealias Value = Swift.Int64
+
+    public init() {}
+
+    public func preencode(_ state: inout State, _ value: Value) {
+      UInt64BE().preencode(&state, zigZagEncode(value))
+    }
+
+    public func encode(_ state: inout State, _ value: Value) throws {
+      try UInt64BE().encode(&state, zigZagEncode(value))
+    }
+
+    public func decode(_ state: inout State) throws -> Value {
+      return zigZagDecode(try UInt64BE().decode(&state))
     }
   }
 
