@@ -77,29 +77,11 @@ extension Primitive {
     }
 
     public func encode(_ state: inout State, _ value: Value) throws {
-      guard state.start + 1 < state.end else {
-        throw EncodingError.outOfBounds
-      }
-
-      state.buffer[state.start] = Swift.UInt8((value >> 8) & 0xff)
-      state.buffer[state.start + 1] = Swift.UInt8(value & 0xff)
-
-      state.start += 2
+      try writeBigEndian(&state, value, 2)
     }
 
     public func decode(_ state: inout State) throws -> Value {
-      guard state.start + 1 < state.end else {
-        throw DecodingError.outOfBounds
-      }
-
-      var value: Swift.UInt16 = 0
-      for i in 0..<2 {
-        value = value << 8 | Swift.UInt16(state.buffer[state.start + i])
-      }
-
-      state.start += 2
-
-      return value
+      try readBigEndian(&state, 2)
     }
   }
 
@@ -151,31 +133,11 @@ extension Primitive {
     }
 
     public func encode(_ state: inout State, _ value: Value) throws {
-      guard state.start + 3 < state.end else {
-        throw EncodingError.outOfBounds
-      }
-
-      state.buffer[state.start] = Swift.UInt8((value >> 24) & 0xff)
-      state.buffer[state.start + 1] = Swift.UInt8((value >> 16) & 0xff)
-      state.buffer[state.start + 2] = Swift.UInt8((value >> 8) & 0xff)
-      state.buffer[state.start + 3] = Swift.UInt8(value & 0xff)
-
-      state.start += 4
+      try writeBigEndian(&state, value, 4)
     }
 
     public func decode(_ state: inout State) throws -> Value {
-      guard state.start + 3 < state.end else {
-        throw DecodingError.outOfBounds
-      }
-
-      var value: Swift.UInt32 = 0
-      for i in 0..<4 {
-        value = value << 8 | Swift.UInt32(state.buffer[state.start + i])
-      }
-
-      state.start += 4
-
-      return value
+      try readBigEndian(&state, 4)
     }
   }
 
@@ -231,35 +193,11 @@ extension Primitive {
     }
 
     public func encode(_ state: inout State, _ value: Value) throws {
-      guard state.start + 7 < state.end else {
-        throw EncodingError.outOfBounds
-      }
-
-      state.buffer[state.start] = Swift.UInt8((value >> 56) & 0xff)
-      state.buffer[state.start + 1] = Swift.UInt8((value >> 48) & 0xff)
-      state.buffer[state.start + 2] = Swift.UInt8((value >> 40) & 0xff)
-      state.buffer[state.start + 3] = Swift.UInt8((value >> 32) & 0xff)
-      state.buffer[state.start + 4] = Swift.UInt8((value >> 24) & 0xff)
-      state.buffer[state.start + 5] = Swift.UInt8((value >> 16) & 0xff)
-      state.buffer[state.start + 6] = Swift.UInt8((value >> 8) & 0xff)
-      state.buffer[state.start + 7] = Swift.UInt8(value & 0xff)
-
-      state.start += 8
+      try writeBigEndian(&state, value, 8)
     }
 
     public func decode(_ state: inout State) throws -> Value {
-      guard state.start + 7 < state.end else {
-        throw DecodingError.outOfBounds
-      }
-
-      var value: Swift.UInt64 = 0
-      for i in 0..<8 {
-        value = value << 8 | Swift.UInt64(state.buffer[state.start + i])
-      }
-
-      state.start += 8
-
-      return value
+      try readBigEndian(&state, 8)
     }
   }
 
@@ -654,6 +592,42 @@ private func readLittleEndian<V: FixedWidthInteger>(
 
   for i in 0..<bytes {
     value |= V(state.buffer[state.start + i]) << (8 * i)
+  }
+
+  state.start += bytes
+
+  return value
+}
+
+private func writeBigEndian<V: FixedWidthInteger>(
+  _ state: inout State, _ value: V, _ bytes: Int
+) throws {
+  guard value >> (8 * bytes) == 0 else {
+    throw EncodingError.outOfRange
+  }
+
+  guard state.remaining >= bytes else {
+    throw EncodingError.outOfBounds
+  }
+
+  for i in 0..<bytes {
+    state.buffer[state.start + i] = UInt8(truncatingIfNeeded: value >> (8 * (bytes - 1 - i)))
+  }
+
+  state.start += bytes
+}
+
+private func readBigEndian<V: FixedWidthInteger>(
+  _ state: inout State, _ bytes: Int
+) throws -> V {
+  guard state.remaining >= bytes else {
+    throw DecodingError.outOfBounds
+  }
+
+  var value: V = 0
+
+  for i in 0..<bytes {
+    value = value << 8 | V(state.buffer[state.start + i])
   }
 
   state.start += bytes
