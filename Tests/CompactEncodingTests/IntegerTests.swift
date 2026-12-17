@@ -532,6 +532,21 @@ import Testing
   }
 }
 
+@Test func testUIntBEEncodeOutOfBounds() throws {
+  var state = State()
+  state.allocate()
+
+  #expect(throws: EncodingError.outOfBounds) {
+    try Primitive.UIntBE().encode(&state, 0x0102)
+  }
+}
+
+@Test func testUIntBEDecodeShortInput() throws {
+  #expect(throws: DecodingError.outOfBounds) {
+    try decode(Primitive.UIntBE(), Data([0xfd, 0x01]))
+  }
+}
+
 @Test func testIntBE() throws {
   let cases: [(Swift.Int, [Swift.UInt8])] = [
     (-1, [0x01]),
