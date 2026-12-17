@@ -9,5 +9,3 @@ Agent task tracking for this repo. One entry per line:
 `[role]` is one of `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`. Sub-items and findings go in indented bullets beneath an entry. The PR that finishes an entry deletes it; git history is the record of what shipped.
 
 GitHub Issues are the surface for external contributors. A conformance run that finds the corpus wrong rather than this port goes to `compact-encoding-test`, not here.
-
-- [ ] **Provide the variable-length big-endian integer codecs** `[ready-for-agent]` - `uintbe` and `intbe`: 2 codecs whose 4 cases the conformance run cannot execute. (#23)

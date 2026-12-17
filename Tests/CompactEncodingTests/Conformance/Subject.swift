@@ -110,6 +110,7 @@ enum Subjects {
     all["uint64"] = unsigned(Primitive.UInt64())
     all["uint64be"] = unsigned(Primitive.UInt64BE())
     all["uint"] = unsigned(Primitive.UInt())
+    all["uintbe"] = unsigned(Primitive.UIntBE())
 
     all["int8"] = signed(Primitive.Int8())
     all["int16"] = signed(Primitive.Int16())
@@ -123,6 +124,7 @@ enum Subjects {
     all["int64"] = signed(Primitive.Int64())
     all["int64be"] = signed(Primitive.Int64BE())
     all["int"] = signed(Primitive.Int())
+    all["intbe"] = signed(Primitive.IntBE())
 
     all["array-uint"] = subject(
       Primitive.Array(Primitive.UInt()),

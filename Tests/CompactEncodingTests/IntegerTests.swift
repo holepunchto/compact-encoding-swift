@@ -518,6 +518,32 @@ import Testing
   }
 }
 
+@Test func testUIntBE() throws {
+  let cases: [(Swift.UInt, [Swift.UInt8])] = [
+    (0xfc, [0xfc]),
+    (0x0102, [0xfd, 0x01, 0x02]),
+    (0x0102_0304, [0xfe, 0x01, 0x02, 0x03, 0x04]),
+    (0x0102_0304_0506_0708, [0xff, 0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x08]),
+  ]
+
+  for (value, bytes) in cases {
+    #expect(try encode(Primitive.UIntBE(), value) == Data(bytes))
+    #expect(try decode(Primitive.UIntBE(), Data(bytes)) == value)
+  }
+}
+
+@Test func testIntBE() throws {
+  let cases: [(Swift.Int, [Swift.UInt8])] = [
+    (-1, [0x01]),
+    (-130, [0xfd, 0x01, 0x03]),
+  ]
+
+  for (value, bytes) in cases {
+    #expect(try encode(Primitive.IntBE(), value) == Data(bytes))
+    #expect(try decode(Primitive.IntBE(), Data(bytes)) == value)
+  }
+}
+
 @Test func testInt() throws {
   var state = State()
 
