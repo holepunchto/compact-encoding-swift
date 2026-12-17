@@ -218,57 +218,11 @@ extension Primitive {
     }
 
     public func encode(_ state: inout State, _ value: Value) throws {
-      if value <= 0xfc {
-        return try UInt8().encode(&state, Swift.UInt8(value))
-      }
-
-      guard state.start < state.end else {
-        throw EncodingError.outOfBounds
-      }
-
-      if value <= 0xffff {
-        state.buffer[state.start] = 0xfd
-
-        state.start += 1
-
-        return try UInt16().encode(&state, Swift.UInt16(value))
-      }
-
-      if value <= 0xffff_ffff {
-        state.buffer[state.start] = 0xfe
-
-        state.start += 1
-
-        return try UInt32().encode(&state, Swift.UInt32(value))
-      }
-
-      state.buffer[state.start] = 0xff
-
-      state.start += 1
-
-      return try UInt64().encode(&state, Swift.UInt64(value))
+      try encodeVarint(&state, value, UInt16(), UInt32(), UInt64())
     }
 
     public func decode(_ state: inout State) throws -> Value {
-      guard state.start < state.end else {
-        throw DecodingError.outOfBounds
-      }
-
-      let value = try UInt8().decode(&state)
-
-      if value <= 0xfc {
-        return Swift.UInt(value)
-      }
-
-      if value == 0xfd {
-        return Swift.UInt(try UInt16().decode(&state))
-      }
-
-      if value == 0xfe {
-        return Swift.UInt(try UInt32().decode(&state))
-      }
-
-      return Swift.UInt(try UInt64().decode(&state))
+      try decodeVarint(&state, UInt16(), UInt32(), UInt64())
     }
   }
 
@@ -282,57 +236,11 @@ extension Primitive {
     }
 
     public func encode(_ state: inout State, _ value: Value) throws {
-      if value <= 0xfc {
-        return try UInt8().encode(&state, Swift.UInt8(value))
-      }
-
-      guard state.start < state.end else {
-        throw EncodingError.outOfBounds
-      }
-
-      if value <= 0xffff {
-        state.buffer[state.start] = 0xfd
-
-        state.start += 1
-
-        return try UInt16BE().encode(&state, Swift.UInt16(value))
-      }
-
-      if value <= 0xffff_ffff {
-        state.buffer[state.start] = 0xfe
-
-        state.start += 1
-
-        return try UInt32BE().encode(&state, Swift.UInt32(value))
-      }
-
-      state.buffer[state.start] = 0xff
-
-      state.start += 1
-
-      return try UInt64BE().encode(&state, Swift.UInt64(value))
+      try encodeVarint(&state, value, UInt16BE(), UInt32BE(), UInt64BE())
     }
 
     public func decode(_ state: inout State) throws -> Value {
-      guard state.start < state.end else {
-        throw DecodingError.outOfBounds
-      }
-
-      let value = try UInt8().decode(&state)
-
-      if value <= 0xfc {
-        return Swift.UInt(value)
-      }
-
-      if value == 0xfd {
-        return Swift.UInt(try UInt16BE().decode(&state))
-      }
-
-      if value == 0xfe {
-        return Swift.UInt(try UInt32BE().decode(&state))
-      }
-
-      return Swift.UInt(try UInt64BE().decode(&state))
+      try decodeVarint(&state, UInt16BE(), UInt32BE(), UInt64BE())
     }
   }
 
@@ -715,4 +623,62 @@ private func readBigEndian<V: FixedWidthInteger>(
   state.start += bytes
 
   return value
+}
+
+private func encodeVarint<P16: Codec, P32: Codec, P64: Codec>(
+  _ state: inout State, _ value: UInt, _ p16: P16, _ p32: P32, _ p64: P64
+) throws where P16.Value == UInt16, P32.Value == UInt32, P64.Value == UInt64 {
+  if value <= 0xfc {
+    return try Primitive.UInt8().encode(&state, UInt8(value))
+  }
+
+  guard state.start < state.end else {
+    throw EncodingError.outOfBounds
+  }
+
+  if value <= 0xffff {
+    state.buffer[state.start] = 0xfd
+
+    state.start += 1
+
+    return try p16.encode(&state, UInt16(value))
+  }
+
+  if value <= 0xffff_ffff {
+    state.buffer[state.start] = 0xfe
+
+    state.start += 1
+
+    return try p32.encode(&state, UInt32(value))
+  }
+
+  state.buffer[state.start] = 0xff
+
+  state.start += 1
+
+  return try p64.encode(&state, UInt64(value))
+}
+
+private func decodeVarint<P16: Codec, P32: Codec, P64: Codec>(
+  _ state: inout State, _ p16: P16, _ p32: P32, _ p64: P64
+) throws -> UInt where P16.Value == UInt16, P32.Value == UInt32, P64.Value == UInt64 {
+  guard state.start < state.end else {
+    throw DecodingError.outOfBounds
+  }
+
+  let value = try Primitive.UInt8().decode(&state)
+
+  if value <= 0xfc {
+    return UInt(value)
+  }
+
+  if value == 0xfd {
+    return UInt(try p16.decode(&state))
+  }
+
+  if value == 0xfe {
+    return UInt(try p32.decode(&state))
+  }
+
+  return UInt(try p64.decode(&state))
 }
