@@ -67,6 +67,24 @@ extension Primitive {
     }
   }
 
+  public struct UInt16BE: Codec {
+    public typealias Value = Swift.UInt16
+
+    public init() {}
+
+    public func preencode(_ state: inout State, _ value: Value) {
+      state.end += 2
+    }
+
+    public func encode(_ state: inout State, _ value: Value) throws {
+      try writeBigEndian(&state, value, 2)
+    }
+
+    public func decode(_ state: inout State) throws -> Value {
+      try readBigEndian(&state, 2)
+    }
+  }
+
   public struct UInt32: Codec {
     public typealias Value = Swift.UInt32
 
@@ -102,6 +120,24 @@ extension Primitive {
       state.start += 4
 
       return value
+    }
+  }
+
+  public struct UInt32BE: Codec {
+    public typealias Value = Swift.UInt32
+
+    public init() {}
+
+    public func preencode(_ state: inout State, _ value: Value) {
+      state.end += 4
+    }
+
+    public func encode(_ state: inout State, _ value: Value) throws {
+      try writeBigEndian(&state, value, 4)
+    }
+
+    public func decode(_ state: inout State) throws -> Value {
+      try readBigEndian(&state, 4)
     }
   }
 
@@ -144,6 +180,24 @@ extension Primitive {
       state.start += 8
 
       return value
+    }
+  }
+
+  public struct UInt64BE: Codec {
+    public typealias Value = Swift.UInt64
+
+    public init() {}
+
+    public func preencode(_ state: inout State, _ value: Value) {
+      state.end += 8
+    }
+
+    public func encode(_ state: inout State, _ value: Value) throws {
+      try writeBigEndian(&state, value, 8)
+    }
+
+    public func decode(_ state: inout State) throws -> Value {
+      try readBigEndian(&state, 8)
     }
   }
 
@@ -254,6 +308,24 @@ extension Primitive {
     }
   }
 
+  public struct Int16BE: Codec {
+    public typealias Value = Swift.Int16
+
+    public init() {}
+
+    public func preencode(_ state: inout State, _ value: Value) {
+      UInt16BE().preencode(&state, zigZagEncode(value))
+    }
+
+    public func encode(_ state: inout State, _ value: Value) throws {
+      try UInt16BE().encode(&state, zigZagEncode(value))
+    }
+
+    public func decode(_ state: inout State) throws -> Value {
+      return zigZagDecode(try UInt16BE().decode(&state))
+    }
+  }
+
   public struct Int32: Codec {
     public typealias Value = Swift.Int32
 
@@ -272,6 +344,24 @@ extension Primitive {
     }
   }
 
+  public struct Int32BE: Codec {
+    public typealias Value = Swift.Int32
+
+    public init() {}
+
+    public func preencode(_ state: inout State, _ value: Value) {
+      UInt32BE().preencode(&state, zigZagEncode(value))
+    }
+
+    public func encode(_ state: inout State, _ value: Value) throws {
+      try UInt32BE().encode(&state, zigZagEncode(value))
+    }
+
+    public func decode(_ state: inout State) throws -> Value {
+      return zigZagDecode(try UInt32BE().decode(&state))
+    }
+  }
+
   public struct Int64: Codec {
     public typealias Value = Swift.Int64
 
@@ -287,6 +377,24 @@ extension Primitive {
 
     public func decode(_ state: inout State) throws -> Value {
       return zigZagDecode(try UInt64().decode(&state))
+    }
+  }
+
+  public struct Int64BE: Codec {
+    public typealias Value = Swift.Int64
+
+    public init() {}
+
+    public func preencode(_ state: inout State, _ value: Value) {
+      UInt64BE().preencode(&state, zigZagEncode(value))
+    }
+
+    public func encode(_ state: inout State, _ value: Value) throws {
+      try UInt64BE().encode(&state, zigZagEncode(value))
+    }
+
+    public func decode(_ state: inout State) throws -> Value {
+      return zigZagDecode(try UInt64BE().decode(&state))
     }
   }
 
@@ -484,6 +592,42 @@ private func readLittleEndian<V: FixedWidthInteger>(
 
   for i in 0..<bytes {
     value |= V(state.buffer[state.start + i]) << (8 * i)
+  }
+
+  state.start += bytes
+
+  return value
+}
+
+private func writeBigEndian<V: FixedWidthInteger>(
+  _ state: inout State, _ value: V, _ bytes: Int
+) throws {
+  guard value >> (8 * bytes) == 0 else {
+    throw EncodingError.outOfRange
+  }
+
+  guard state.remaining >= bytes else {
+    throw EncodingError.outOfBounds
+  }
+
+  for i in 0..<bytes {
+    state.buffer[state.start + i] = UInt8(truncatingIfNeeded: value >> (8 * (bytes - 1 - i)))
+  }
+
+  state.start += bytes
+}
+
+private func readBigEndian<V: FixedWidthInteger>(
+  _ state: inout State, _ bytes: Int
+) throws -> V {
+  guard state.remaining >= bytes else {
+    throw DecodingError.outOfBounds
+  }
+
+  var value: V = 0
+
+  for i in 0..<bytes {
+    value = value << 8 | V(state.buffer[state.start + i])
   }
 
   state.start += bytes
