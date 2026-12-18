@@ -666,7 +666,14 @@ private func decodeVarint<P16: Codec, P32: Codec, P64: Codec>(
     throw DecodingError.outOfBounds
   }
 
-  let value = try Primitive.UInt8().decode(&state)
+  let value = state.buffer[state.start]
+  let width = value <= 0xfc ? 0 : value == 0xfd ? 2 : value == 0xfe ? 4 : 8
+
+  guard state.remaining >= 1 + width else {
+    throw DecodingError.outOfBounds
+  }
+
+  state.start += 1
 
   if value <= 0xfc {
     return UInt(value)
