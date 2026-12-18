@@ -666,8 +666,14 @@ private func decodeVarint<P16: Codec, P32: Codec, P64: Codec>(
     throw DecodingError.outOfBounds
   }
 
-  let value = state.buffer[state.start]
-  let width = value <= 0xfc ? 0 : value == 0xfd ? 2 : value == 0xfe ? 4 : 8
+  let prefix = state.buffer[state.start]
+  let width =
+    switch prefix {
+    case ...0xfc: 0
+    case 0xfd: 2
+    case 0xfe: 4
+    default: 8
+    }
 
   guard state.remaining >= 1 + width else {
     throw DecodingError.outOfBounds
@@ -675,15 +681,15 @@ private func decodeVarint<P16: Codec, P32: Codec, P64: Codec>(
 
   state.start += 1
 
-  if value <= 0xfc {
-    return UInt(value)
+  if prefix <= 0xfc {
+    return UInt(prefix)
   }
 
-  if value == 0xfd {
+  if prefix == 0xfd {
     return UInt(try p16.decode(&state))
   }
 
-  if value == 0xfe {
+  if prefix == 0xfe {
     return UInt(try p32.decode(&state))
   }
 
