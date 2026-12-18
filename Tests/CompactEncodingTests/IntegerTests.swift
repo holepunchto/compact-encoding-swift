@@ -518,6 +518,15 @@ import Testing
   }
 }
 
+@Test func testUIntDecodeShortPayloadConsumesNothing() throws {
+  var state = State(Data([0xfd, 0x01]))
+
+  #expect(throws: DecodingError.outOfBounds) {
+    try Primitive.UInt().decode(&state)
+  }
+  #expect(state.start == 0)
+}
+
 @Test func testUIntBE() throws {
   let cases: [(Swift.UInt, [Swift.UInt8])] = [
     (0xfc, [0xfc]),
@@ -542,9 +551,13 @@ import Testing
 }
 
 @Test func testUIntBEDecodeShortInput() throws {
+  var state = State(Data([0xfd, 0x01]))
+
   #expect(throws: DecodingError.outOfBounds) {
     try decode(Primitive.UIntBE(), Data([0xfd, 0x01]))
   }
+
+  #expect(state.start == 0)
 }
 
 @Test func testIntBE() throws {
